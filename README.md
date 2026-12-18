@@ -28,7 +28,7 @@ connection worked. BT Restore automates that sequence.
 | Phone | Samsung Galaxy S23 Ultra (S23U, SM-S918B) |
 | Software during testing | Android 17, One UI 9, firmware `S918BXXSAGZK4`, November 2026 security patch |
 | Calls | WhatsApp in the personal profile and Microsoft Teams in an Android work profile |
-| Samsung Galaxy Buds4 Pro | Reproduced the Teams failure, verified voice-link recovery and tested automatic reconnection |
+| Samsung Galaxy Buds4 Pro | Verified Teams voice-link recovery, automatic reconnection and two-way audio on a WhatsApp call |
 | LG TONE Free FP8 (LG TONE FP8) | Same symptoms on this phone before the investigation. No controller trace or recovery test with the FP8 |
 | Other accessories | Samsung Galaxy Watch5 connected for calls; multiple Galaxy SmartTags in use. Neither is a confirmed trigger |
 
@@ -58,7 +58,7 @@ notification. Keep the screen open until the result appears. The app saves
 the Bluetooth scanning setting, pauses scanning, turns Bluetooth off for
 10 seconds, turns it on again, restores scanning and asks Android to
 reconnect the linked Buds4 Pro. The tested run took about 16 seconds.
-Success means the hands-free profile is connected, not that speech was tested.
+The app checks the hands-free connection. It doesn't test speech in either direction.
 The monitoring notification shows the latest run result until the service restarts.
 
 **Privacy:** all Bluetooth accessories disconnect temporarily. A live call
@@ -191,6 +191,8 @@ the following sequence:
   disconnected -> connecting -> connected -> disconnected, with no false
   warning. A real failure with the monitor running and a full phone reboot
   have not yet been tested.
+- **WhatsApp call after recovery:** On an outgoing call, I heard the other
+  caller through the Buds4 Pro, not the phone speaker, and they could hear me.
 
 ### Possible triggers
 
