@@ -1,0 +1,28 @@
+# Local Android build products and release assets
+/build/
+*.apk
+*.apk.sha256
+*.idsig
+*.aab
+*.class
+*.dex
+
+# Signing material, local settings and diagnostics
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+password
+*.properties
+.env
+.env.*
+*.log
+*.pcap*
+*.zip
+bugreport*
+btsnoop*
+.DS_Store
+.idea/
+.vscode/
