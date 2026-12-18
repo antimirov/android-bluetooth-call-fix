@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="local.btrestore" android:versionCode="1" android:versionName="1.0">
+    package="local.btrestore" android:versionCode="2" android:versionName="1.0-alpha.2">
     <!-- API 32 is the last target with user-initiated Bluetooth power controls. -->
     <uses-sdk android:minSdkVersion="37" android:targetSdkVersion="32" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />

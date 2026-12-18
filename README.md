@@ -80,8 +80,16 @@ error. They are useful for comparing what works and what fails.
 Tap **Fix BT calls** on the home screen or **Restore** on the monitoring
 notification. Keep the screen open until the result appears. The app saves
 the Bluetooth scanning setting, pauses scanning, turns Bluetooth off for
-10 seconds, turns it on again, restores scanning and asks Android to
-reconnect the linked Buds4 Pro. The tested run took about 16 seconds.
+10 seconds, turns it on again and restores scanning. The tested run took
+about 16 seconds.
+
+Starting with `1.0-alpha.2`, the app only requests automatic reconnection
+if the linked Buds4 Pro had a Bluetooth Classic connection before the cycle.
+If they were disconnected, the app skips the wait and reports that Bluetooth
+was restored. **Reconnect Buds only** still requests a connection on demand.
+If the Buds fail to reconnect after a successful cycle, the app reports
+that separately from a Bluetooth reset failure.
+
 The app checks the hands-free connection. It doesn't test speech in either direction.
 The monitoring notification shows the latest run result until the service restarts.
 

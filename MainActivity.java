@@ -231,26 +231,51 @@ public class MainActivity extends Activity {
         settings.setVisibility(View.GONE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         new Thread(() -> {
+            boolean restored = false;
             try {
-                if (cycleRadio) {
-                    cycle();
-                    SystemClock.sleep(2000);
+                String pending = prefs.getString(SCAN, null);
+                if (cycleRadio && pending != null) {
+                    // Finish an interrupted run without starting another power cycle.
+                    restoreSettings(pending);
+                    reportResult("Bluetooth and scanning settings restored.");
+                    return;
                 }
                 if (!radio.isEnabled()) throw new IllegalStateException("Turn Bluetooth on first.");
-                String result = reconnect();
-                show(result);
-                CallMonitor.report(this, result);
+                BluetoothDevice target = buds();
+                // A saved pairing or BLE presence doesn't mean the Buds were in use.
+                boolean skipBuds = cycleRadio && target != null
+                        && !target.isConnected(BluetoothDevice.TRANSPORT_BREDR);
+                if (cycleRadio) {
+                    cycle();
+                    restored = true;
+                }
+                if (target == null) {
+                    runOnUiThread(() -> settings.setVisibility(View.VISIBLE));
+                    reportResult("Bluetooth on. No linked Buds. Reconnect manually.");
+                } else if (skipBuds) {
+                    reportResult("Bluetooth restored. Buds were not connected, so reconnection was skipped.");
+                } else {
+                    if (cycleRadio) SystemClock.sleep(2000);
+                    reportResult(reconnect(target));
+                }
             } catch (SecurityException | IllegalStateException e) {
-                Log.e(TAG, "Restore failed", e);
-                show("Restore incomplete: " + e.getMessage());
-                CallMonitor.report(this, "Incomplete. Check Bluetooth settings.");
+                String summary = restored ? "Bluetooth restored. Buds reconnect failed."
+                        : cycleRadio ? "Restore incomplete." : "Buds reconnect failed.";
+                Log.e(TAG, summary, e);
+                show(summary + " " + e.getMessage());
+                CallMonitor.report(this, summary);
                 runOnUiThread(() -> settings.setVisibility(View.VISIBLE));
             } finally {
                 busy.set(false);
                 runOnUiThread(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
             }
-
         }, "Bluetooth restore").start();
+    }
+
+    private void reportResult(String result) {
+        show(result);
+        CallMonitor.report(this, result);
+        if (this instanceof Restore) status.postDelayed(this::finish, 5000);
     }
 
     static boolean restoring() {
@@ -275,29 +300,22 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void cycle() {
-        String original = prefs.getString(SCAN, null);
-        if (original == null) {
-            if (!radio.isEnabled()) throw new IllegalStateException("Turn Bluetooth on first.");
-            original = Settings.Global.getString(getContentResolver(), SCAN);
-            if (!"0".equals(original) && !"1".equals(original)) {
-                throw new IllegalStateException("Cannot read the Bluetooth scanning setting.");
+        String original = Settings.Global.getString(getContentResolver(), SCAN);
+        if (!"0".equals(original) && !"1".equals(original)) {
+            throw new IllegalStateException("Cannot read the Bluetooth scanning setting.");
+        }
+        if (!prefs.edit().putString(SCAN, original).commit()) {
+            throw new IllegalStateException("Could not save the original setting.");
+        }
+        try {
+            show("Pausing scanning and turning Bluetooth off...");
+            if ("1".equals(original)) scanning("0");
+            if (!radio.disable() || !waitFor(BluetoothAdapter.STATE_OFF)) {
+                throw new IllegalStateException("Bluetooth did not turn off.");
             }
-            if (!prefs.edit().putString(SCAN, original).commit()) {
-                throw new IllegalStateException("Could not save the original setting.");
-            }
-            try {
-                show("Pausing scanning and turning Bluetooth off...");
-                if ("1".equals(original)) scanning("0");
-                if (!radio.disable() || !waitFor(BluetoothAdapter.STATE_OFF)) {
-                    throw new IllegalStateException("Bluetooth did not turn off.");
-                }
-                show("Bluetooth off. Waiting 10 seconds...");
-                SystemClock.sleep(10000);
-            } finally {
-                restoreSettings(original);
-            }
-        } else {
-            // Finish an interrupted run without starting another power cycle.
+            show("Bluetooth off. Waiting 10 seconds...");
+            SystemClock.sleep(10000);
+        } finally {
             restoreSettings(original);
         }
     }
@@ -317,12 +335,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private String reconnect() {
-        BluetoothDevice target = buds();
-        if (target == null) {
-            runOnUiThread(() -> settings.setVisibility(View.VISIBLE));
-            return "Bluetooth on. No linked Buds. Reconnect manually.";
-        }
+    private String reconnect(BluetoothDevice target) {
         show("Reconnecting Buds4 Pro...");
         int result = target.connect();
         BluetoothProfile.ServiceListener listener = new BluetoothProfile.ServiceListener() {
@@ -340,13 +353,12 @@ public class MainActivity extends Activity {
             for (int i = 0; i < 60; i++) {
                 BluetoothProfile proxy = headset;
                 if (proxy != null && proxy.getConnectedDevices().contains(target)) {
-                    if (this instanceof Restore) status.postDelayed(this::finish, 5000);
                     return "Bluetooth on. Buds4 Pro connected for calls.";
                 }
                 SystemClock.sleep(250);
             }
-            String reason = result == BluetoothStatusCodes.SUCCESS ? "timed out" : "status " + result;
-            throw new IllegalStateException("Bluetooth on. Buds reconnect " + reason + ". Select them manually.");
+            String reason = result == BluetoothStatusCodes.SUCCESS ? "Connection timed out." : "Android status " + result + ".";
+            throw new IllegalStateException(reason + " Select the Buds manually.");
         } finally {
             BluetoothProfile proxy = headset;
             if (proxy != null) radio.closeProfileProxy(BluetoothProfile.HEADSET, proxy);
