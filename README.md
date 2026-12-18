@@ -2,7 +2,12 @@
 
 BT Restore is an Android app that helps get call audio back into a Bluetooth
 headset without rebooting the phone. It's a **workaround**, not a firmware fix.
-You can also [try the same steps without installing the app](#manual-recovery-without-rebooting).
+
+> [!WARNING]
+> **Don't install a random APK from GitHub. That includes mine.**
+> BT Restore needs `WRITE_SECURE_SETTINGS`, which lets an app change system
+> settings well beyond Bluetooth scanning. [Try the manual steps first](#manual-recovery-without-rebooting).
+> If you want one-tap recovery, [review the code and build it yourself](#build-from-source-recommended).
 
 ## Screenshots
 
@@ -57,7 +62,7 @@ connection worked. BT Restore automates that sequence.
 | Other accessories | Samsung Galaxy Watch5 connected for calls; multiple Galaxy SmartTags in use. Neither is a confirmed trigger |
 
 **Compatibility:** The current app requires Android 17 or later and a one-time
-[ADB setup](#install-the-prerelease-or-build-from-source) in the personal profile. Automatic reconnection
+[ADB setup](#install-and-grant-permissions) in the personal profile. Automatic reconnection
 is specific to the Buds4 Pro. For other headsets, reconnect manually after
 the cycle. The recovery sequence has only been verified on the setup above.
 
@@ -116,28 +121,58 @@ unlock. Stop monitoring disables that startup. Android can still stop the
 service; if its notification disappears, reopen the app and check notification
 permissions. No call audio, contacts, messages or work-profile access is needed.
 
-### Install the prerelease or build from source
+### Build from source (recommended)
 
-Download `BT-Restore.apk` and `BT-Restore.apk.sha256` from
-[GitHub Releases](https://github.com/antimirov/android-bluetooth-call-fix/releases).
-Verify the download before installation. On macOS, run
-`shasum -a 256 -c BT-Restore.apk.sha256` from the download directory.
-The first prerelease uses this SHA-256 signing certificate fingerprint:
+**Read before you run.** Check the [permissions](./AndroidManifest.xml),
+[recovery code](./MainActivity.java), [notification monitor](./CallMonitor.java)
+and [build script](./build.sh). The script runs on your computer.
+**Harmful code is still harmful even if you compile it yourself.**
+
+Ask your AI coding agent to double-check the code before you run anything.
+Have it explain what the build script does on your computer and which phone
+settings the app reads or changes. Ask it to point to the relevant lines
+without running the code. An agent can miss problems too. If you're unsure,
+[use the manual workaround](#manual-recovery-without-rebooting).
+
+On macOS, install Java 17, Android SDK command-line tools, platform
+`platforms;android-37.0` and build tools `build-tools;37.0.0`. The script
+defaults to the Homebrew SDK; otherwise set `ANDROID_HOME`. From the
+repository root, run:
+
+```sh
+bash build.sh
+```
+
+This creates `BT-Restore.apk`. Keep the signing key and password generated
+under `~/.android/btrestore` private and back them up for future updates.
+Android normally requires uninstalling before switching between builds
+signed with different keys.
+
+<details>
+<summary>Prebuilt APK (not recommended)</summary>
+
+Only use my prebuilt APK if you have an independent reason to trust me
+with this level of access. **A checksum published alongside an APK does
+not prove that the APK is safe or matches the source code.**
+
+If you choose this route, download `BT-Restore.apk` and `BT-Restore.apk.sha256`
+from [GitHub Releases](https://github.com/antimirov/android-bluetooth-call-fix/releases).
+On macOS, run `shasum -a 256 -c BT-Restore.apk.sha256` from the download
+directory to check for corruption. The first prerelease uses this SHA-256
+signing certificate fingerprint:
 
 ```text
 8ff79ce67ed88a859474fcf043dc3c7f7806c135268e86dadbf1e8c306ae091e
 ```
 
-Alternatively, build locally on macOS with `bash build.sh`. This requires
-Java 17, Android SDK command-line tools, platform `platforms;android-37.0`
-and build tools `build-tools;37.0.0`. The script defaults to the Homebrew
-SDK; otherwise set `ANDROID_HOME`. Keep the signing key and password it
-generates under `~/.android/btrestore` private. Android normally requires
-uninstalling before switching between builds signed with different keys.
+</details>
 
-For either option, use Android SDK Platform Tools and authorize USB debugging.
-These commands assume the personal profile is user 0. The secure-settings
-grant is powerful; only give it to a build you trust.
+### Install and grant permissions
+
+Use Android SDK Platform Tools and authorize USB debugging. These commands
+assume the personal profile is user 0. **Only grant `WRITE_SECURE_SETTINGS`
+to a build you trust.** Android does not limit this permission to the one
+setting BT Restore uses.
 
 ```sh
 adb -d install --user 0 -r BT-Restore.apk
