@@ -1,8 +1,32 @@
-# BT Restore: Android Bluetooth call audio fix
+# <img src="./docs/screenshots/icon.png" width="36" alt=""> BT Restore: Android Bluetooth call audio fix
 
 BT Restore is an Android app that helps get call audio back into a Bluetooth
 headset without rebooting the phone. It's a **workaround**, not a firmware fix.
 You can also [try the same steps without installing the app](#manual-recovery-without-rebooting).
+
+## Screenshots
+
+<table>
+  <tr>
+    <th>BT Restore</th>
+    <th>Home screen and notifications</th>
+  </tr>
+  <tr>
+    <td align="center" valign="middle">
+      <img src="./docs/screenshots/app.png" width="340" alt="BT Restore with Buds4 Pro linked, monitoring on, and buttons to reconnect, add a shortcut or restore Bluetooth">
+    </td>
+    <td align="center" valign="middle">
+      <p><img src="./docs/screenshots/shortcut.png" width="100" alt="Fix BT calls home-screen shortcut"></p>
+      <p><img src="./docs/screenshots/status.png" width="23" alt="BT Restore status bar icon"> Monitoring is on</p>
+      <p><img src="./docs/screenshots/collapsed.png" width="440" alt="Compact notification: Watching Bluetooth call audio, alert only"></p>
+      <img src="./docs/screenshots/expanded.png" width="440" alt="Expanded notification with the Restore action and a warning that all Bluetooth devices will disconnect">
+    </td>
+  </tr>
+</table>
+
+On this Galaxy S23 Ultra, tap **Fix BT calls** or expand the notification
+and tap **Restore**. Both start recovery immediately. **End private calls
+first**: Bluetooth disconnects briefly and audio may switch to the speaker.
 
 ## Why this project exists
 
@@ -33,7 +57,7 @@ connection worked. BT Restore automates that sequence.
 | Other accessories | Samsung Galaxy Watch5 connected for calls; multiple Galaxy SmartTags in use. Neither is a confirmed trigger |
 
 **Compatibility:** The current app requires Android 17 or later and a one-time
-[ADB setup](#build-or-reinstall) in the personal profile. Automatic reconnection
+[ADB setup](#install-the-prerelease-or-build-from-source) in the personal profile. Automatic reconnection
 is specific to the Buds4 Pro. For other headsets, reconnect manually after
 the cycle. The recovery sequence has only been verified on the setup above.
 
